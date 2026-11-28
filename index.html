@@ -267,7 +267,7 @@ const ym=Array.from({length:12},(_,i)=>{const k=year+'-'+String(i+1).padStart(2,
 return mBox()+`<h3>Income by category</h3>`+tbl(['Category','Amount'],by('Income'))+`<h3>Expense by category</h3>`+tbl(['Category','Amount'],by('Expense'))+`<div class="card"><label>Year</label><input type="number" value="${year}" onchange="year=this.value;draw()" style="max-width:140px"></div>`+tbl(['Month','Income','Expense','Net'],ym)+`<p><button class="btn s" onclick="csv()">Export CSV</button></p>`}
 function dl(n,t,y){if(window.Android&&Android.save){Android.save(n,t);return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:y}));a.download=n;a.click()}
 function csv(){const r=[['Date','Type','Category','Account','To','Amount','Note']];D.tx.forEach(t=>r.push([t.date,t.type,t.cat,accN(t.acc),t.to?accN(t.to):'',t.amt,t.note]));dl('transactions.csv','\ufeff'+r.map(x=>x.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')}
-function vTools(){return bk()+``+`<div class="card"><button class="btn s" onclick="dl('my-accounts-backup.json',JSON.stringify(D),'application/json')">\u2b07 Backup data</button> <label class="btn s" style="display:inline-block;color:var(--tx)">\u2b06 Restore<input type="file" hidden onchange="restore(this)"></label> <button class="btn s" onclick="wipe()">Delete all data</button></div><div class="card"><label>Set PIN</label><input id="np" type="password" inputmode="numeric" maxlength="8" style="max-width:160px"><p><button class="btn s" onclick="setPin()">Set PIN</button> ${D.pin?'<button class="btn s" onclick="D.pin=\'\';save();draw()">Remove PIN</button>':''}</p><small>PIN is only a screen lock, not encryption.</small></div>`}
+function vTools(){return bk()+dbxCard()+``+`<div class="card"><button class="btn s" onclick="dl('my-accounts-backup.json',JSON.stringify(D),'application/json')">\u2b07 Backup data</button> <label class="btn s" style="display:inline-block;color:var(--tx)">\u2b06 Restore<input type="file" hidden onchange="restore(this)"></label> <button class="btn s" onclick="wipe()">Delete all data</button></div><div class="card"><label>Set PIN</label><input id="np" type="password" inputmode="numeric" maxlength="8" style="max-width:160px"><p><button class="btn s" onclick="setPin()">Set PIN</button> ${D.pin?'<button class="btn s" onclick="D.pin=\'\';save();draw()">Remove PIN</button>':''}</p><small>PIN is only a screen lock, not encryption.</small></div>`}
 function setPin(){const v=$('#np').value.trim();if(v.length>=4){D.pin=h(v);save();toast('PIN \u2713')}}
 function restore(i){const f=i.files[0];if(f)f.text().then(t=>{try{Object.assign(D,JSON.parse(t));save();draw()}catch(e){toast(T('Invalid file'))}})}
 function wipe(){dlg(`<p>${T('Delete ALL data? This cannot be undone.')}</p>`,()=>{D.tx=[];save();draw()})}
@@ -599,7 +599,7 @@ function X(s){if(L!='ta')return s;const t=s.trim();if(TA[t])return s.replace(t,T
 function tr(root){for(const r of(root?[root]:[$('header'),$('aside'),$('main'),$('#lock')])){if(!r)continue;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.__o===undefined)n.__o=n.nodeValue;n.nodeValue=X(n.__o)}}document.querySelectorAll('[placeholder]').forEach(e=>{e.dataset.o=e.dataset.o||e.placeholder;e.placeholder=T(e.dataset.o)});$('#lg').textContent=L=='ta'?'EN':'தமிழ்'}
 function setL(){L=L=='ta'?'en':'ta';try{localStorage.setItem('paml',L)}catch(e){}draw()}
 window.alert=toast;runRec();draw();setTimeout(()=>{csSync();setTimeout(tcSync,1500)},1500);
-false&&DBX.init({file:'/accounts.json',key:'pam',get:()=>D,apply:j=>{Object.assign(D,j);draw()}});
+window.DBX&&DBX.init({file:'/accounts.json',key:'pam',get:()=>D,apply:j=>{Object.assign(D,j);draw()}});
 
 
 /* turns every table into labelled cards on phones (CSS above); runs after each draw() */
@@ -626,5 +626,6 @@ addEventListener('popstate',function(e){if(!e.state||e.state.t===undefined)retur
  document.querySelectorAll('.sheet,.drw,[data-dm]').forEach(function(x){x.remove()});
  pop=true;try{tab=e.state.t;try{ed=0}catch(x){}draw();scrollTo(0,0)}finally{pop=false}});})();
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+<script>function dbxCard(){var on=window.DBX&&DBX.on&&DBX.on();
+return '<div class="card"><h3>☁ Dropbox</h3><p style="color:var(--mu);font-size:14px">'+(L=='ta'?'உங்கள் சொந்த Dropbox-ல் தானாக backup. புதிய போனில் இணைத்தால் தரவு திரும்ப வரும்.':'Automatic backup to your own Dropbox. Connect on a new phone to get your data back.')+'</p><p>'+(on?'<b class="ok">✓ Dropbox</b> ':'<b class="bad">✕ Dropbox</b> ')+'<button class="btn s sm" onclick="DBX.setup()">'+(on?(L=='ta'?'மாற்று':'Change'):(L=='ta'?'இணை':'Connect'))+'</button></p></div>'}</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
 </body></html>
